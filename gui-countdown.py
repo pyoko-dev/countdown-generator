@@ -236,9 +236,10 @@ def create_gui():
             counter_position = counter_position_combobox.get()
             
             color_value = font_color_var.get()
+            # If the color value is already an RGB tuple (from initial setting or direct input of RGB)
             if isinstance(color_value, tuple):
                 selected_font_color = color_value
-            else:
+            else: # Otherwise, it's a string (hex, named, or rgb string from user input)
                 selected_font_color = parse_color_string(color_value)
             
             margin_px = 20
@@ -264,12 +265,13 @@ def create_gui():
             messagebox.showerror("Error", f"An error occurred during video generation: {e}")
 
     def choose_color():
-        color_code, rgb = colorchooser.askcolor(title="Select Font Color", initialcolor=font_color_entry.get())
-        if color_code:
-            font_color_var.set(rgb)
+        # askcolor returns a tuple: (RGB_tuple, hex_string)
+        color_code_rgb, color_code_hex = colorchooser.askcolor(title="Select Font Color", initialcolor=font_color_entry.get())
+        if color_code_hex: # Check if a color was actually selected (not cancelled)
+            font_color_var.set(color_code_hex) # Set the StringVar to the hex code
             font_color_entry.delete(0, tk.END)
-            font_color_entry.insert(0, color_code)
-            color_preview.config(bg=color_code)
+            font_color_entry.insert(0, color_code_hex) # Update the entry widget
+            color_preview.config(bg=color_code_hex) # Update the preview swatch
 
     # --- GUI main window and widget setup ---
     root = tk.Tk()
@@ -308,7 +310,7 @@ def create_gui():
     top_text_entry.insert(0, "Time remaining until\nthe event")
 
     ttk.Label(main_frame, text="Font Color:").grid(column=0, row=5, sticky=tk.W)
-    font_color_var = tk.StringVar(value="#ffffff")
+    font_color_var = tk.StringVar(value="#ffffff") # Initialize with a hex color string
     font_color_entry = ttk.Entry(main_frame, width=15, textvariable=font_color_var)
     font_color_entry.grid(column=1, row=5, sticky=tk.W)
     color_button = ttk.Button(main_frame, text="Select Color", command=choose_color)
